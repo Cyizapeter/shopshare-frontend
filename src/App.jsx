@@ -1,41 +1,36 @@
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate
-} from "react-router-dom";
-
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
-
+import WhatsAppButton from "./components/WhatsAppButton";
+import LiveChatButton from "./components/LiveChatButton";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Cart from "./pages/Cart";
 import Success from "./pages/Success";
 import Cancel from "./pages/Cancel";
-import Admin from "./pages/Admin";
 import Search from "./pages/Search";
 import Logout from "./pages/Logout";
-
+import Orders from "./pages/Orders";
+import Admin from "./pages/Admin";
+import About from "./pages/About";
+import Delivery from "./pages/Delivery";
+import AdminUsers from "./pages/AdminUsers";
+import AdminReports from "./pages/AdminReports";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+import AdminDashboard from "./pages/AdminDashboard";
 function App() {
-
   const [token, setToken] = useState("");
 
   useEffect(() => {
-
-    const savedToken =
-      localStorage.getItem("token");
-
+    const savedToken = localStorage.getItem("token");
     setToken(savedToken);
-
   }, []);
 
   return (
-
     <BrowserRouter>
 
       <div className="flex flex-col min-h-screen">
@@ -46,43 +41,22 @@ function App() {
 
           <Routes>
 
-            <Route
-              path="/"
-              element={<Home />}
-            />
-
-            <Route
-              path="/search"
-              element={<Search />}
-            />
+            <Route path="/" element={<Home />} />
+            <Route path="/search" element={<Search />} />
 
             {/* LOGIN */}
             <Route
               path="/login"
-              element={
-                token
-                  ? <Navigate to="/" />
-                  : <Login />
-              }
+              element={<Login />}
             />
 
             {/* REGISTER */}
             <Route
               path="/register"
-              element={
-                token
-                  ? <Navigate to="/" />
-                  : <Register />
-              }
+              element={<Register />}
             />
 
-            {/* ADMIN */}
-            <Route
-              path="/admin"
-              element={<Admin />}
-            />
-
-            {/* CART */}
+            {/* CART (protected) */}
             <Route
               path="/cart"
               element={
@@ -92,21 +66,26 @@ function App() {
               }
             />
 
+            {/* ORDERS (protected optional) */}
             <Route
-              path="/success"
-              element={<Success />}
+              path="/orders"
+              element={
+                <ProtectedRoute>
+                  <Orders />
+                </ProtectedRoute>
+              }
             />
-
-            <Route
-              path="/cancel"
-              element={<Cancel />}
-            />
-            //logout route
-            <Route
-  path="/logout"
-  element={<Logout />}
-/>
-
+            <Route path="/admin/users" element={<AdminUsers />}/>
+            <Route path="/admin/reports" element={<AdminReports />}/>
+            <Route path="/admin/products" element={<Admin />}/>
+            <Route path="/success" element={<Success />} />
+            <Route path="/cancel" element={<Cancel />} />
+            <Route path="/logout" element={<Logout />} />
+            <Route path="/admindashboard" element={<AdminDashboard />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/delivery" element={<Delivery />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />}/>
           </Routes>
 
         </div>
@@ -114,6 +93,10 @@ function App() {
         <Footer />
 
       </div>
+
+      {/* WHATSAPP BUTTON */}
+      <WhatsAppButton />
+       <LiveChatButton />
 
     </BrowserRouter>
   );

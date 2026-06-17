@@ -1,9 +1,18 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 
 function Success() {
 
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState("");
+
+  const hasSaved = useRef(false);
+
   useEffect(() => {
+
+    if (hasSaved.current) return;
+
+    hasSaved.current = true;
 
     const saveOrder = async () => {
 
@@ -11,8 +20,8 @@ function Success() {
 
         const token = localStorage.getItem("token");
 
-        await axios.post(
-          "http://localhost:5000/save-order",
+        const res = await axios.post(
+          "http://localhost:5000/orders",
           {},
           {
             headers: {
@@ -21,13 +30,27 @@ function Success() {
           }
         );
 
-        console.log("Order saved successfully");
+        console.log("Order saved:", res.data);
+
+        setMessage(
+          res.data.message ||
+          "Your order has been placed successfully."
+        );
 
       } catch (err) {
 
         console.log(
           err.response?.data || err.message
         );
+
+        setMessage(
+          err.response?.data?.message ||
+          "Failed to save order."
+        );
+
+      } finally {
+
+        setLoading(false);
       }
     };
 
@@ -39,15 +62,28 @@ function Success() {
 
     <div className="text-center mt-20">
 
-      <h1 className="text-4xl font-bold text-green-600">
-        Payment Successful ✅
-      </h1>
+      {loading ? (
 
-      <p className="mt-4 text-gray-600 text-lg">
-        Your order has been placed successfully.
-      </p>
+        <h2 className="text-xl text-gray-600">
+          Processing your order...
+        </h2>
+
+      ) : (
+
+        <>
+          <h1 className="text-6xl font-bold text-green-600">
+            Payment Successful ✅
+          </h1>
+
+          <p className="mt-4 text-gray-600 text-lg">
+            {message}
+          </p>
+        </>
+
+      )}
 
     </div>
+
   );
 }
 
